@@ -504,10 +504,12 @@ export default function Page() {
           </div>
           <div className="copy">
             <span className="kicker">Characters</span>
-            <div key={person} className="reveal" aria-live="polite">
-              <h2>{character.name}</h2>
-              <h3>{character.title}</h3>
-              <p>{character.bio}</p>
+            <div aria-live="polite" aria-atomic="true">
+              <div key={person} className="reveal">
+                <h2>{character.name}</h2>
+                <h3>{character.title}</h3>
+                <p>{character.bio}</p>
+              </div>
             </div>
             <Controls label="character" index={person} onChange={setPerson} />
           </div>
@@ -521,9 +523,11 @@ export default function Page() {
           </div>
           <div className="copy">
             <span className="kicker">Explore worlds</span>
-            <div className="reveal" key={world} aria-live="polite">
-              <h2>{place.name}</h2>
-              <p>{place.bio}</p>
+            <div aria-live="polite" aria-atomic="true">
+              <div key={world} className="reveal">
+                <h2>{place.name}</h2>
+                <p>{place.bio}</p>
+              </div>
             </div>
             <div className="locations">
               {worlds.map((w, i) => (
