@@ -625,12 +625,14 @@ dialog::backdrop {
 .movie {
   position: relative;
   aspect-ratio: 16/9;
+  max-height: min(92svh, calc(100svh - 42px));
 }
 .frame {
   background: center/cover;
   animation: zoom 3s linear both;
 }
 .frame h2 {
+  pointer-events: none;
   position: absolute;
   bottom: 20%;
   left: 5%;
