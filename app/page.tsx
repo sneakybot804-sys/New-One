@@ -301,7 +301,7 @@ export default function Page() {
   const paused = freeze ?? !!reduced;
   const audio = useRef<HTMLAudioElement>(null);
   const root = useRef<HTMLElement>(null);
-  const start = useRef(0);
+  const start = useRef({ x: 0, y: 0 });
   const character = cast[person],
     place = worlds[world];
   useEffect(() => {
@@ -346,10 +346,14 @@ export default function Page() {
   function swipe(index: number, set: (i: number) => void) {
     return {
       onTouchStart: (e: React.TouchEvent) =>
-        (start.current = e.touches[0].clientX),
+        (start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }),
       onTouchEnd: (e: React.TouchEvent) => {
-        const delta = start.current - e.changedTouches[0].clientX;
-        if (Math.abs(delta) > 65) set(wrap(index + Math.sign(delta)));
+        const delta = start.current.x - e.changedTouches[0].clientX;
+        if (
+          Math.abs(delta) >
+          Math.max(65, Math.abs(start.current.y - e.changedTouches[0].clientY))
+        )
+          set(wrap(index + Math.sign(delta)));
       },
     };
   }
@@ -402,51 +406,67 @@ export default function Page() {
         </div>
       </header>
       <Scene id="Home" paused={paused} color={cast[hero].color}>
-        <div className="sky" key={hero}>
-          {hero === 0 ? (
-            <div className="ronin">
-              <div className="hair" />
-              <div className="scarf" />
-              <div className="eye" />
+        <div {...swipe(hero, setHero)}>
+          <div className="sky" key={hero}>
+            {hero === 0 ? (
+              <div className="ronin">
+                <div className="hair" />
+                <div className="scarf" />
+                <div className="eye" />
+              </div>
+            ) : (
+              <img
+                className="alternate"
+                src={"/" + cast[hero].id + ".webp"}
+                alt=""
+              />
+            )}
+          </div>
+          <div className="shade" />
+          <Atmosphere variant={hero} />
+          <button
+            className="charge"
+            aria-label={"Channel " + cast[hero].element + " energy"}
+            onClick={(e) => {
+              const el = e.currentTarget;
+              el.classList.remove("pulse");
+              void el.offsetWidth;
+              el.classList.add("pulse");
+            }}
+          >
+            <svg viewBox="0 0 500 600" preserveAspectRatio="none">
+              <path d="M490 38Q-380 600 505 360M540 100Q-400 690 500 400" />
+            </svg>
+          </button>
+          <div className="intro">
+            <h1>
+              <span>Enter the</span>
+              <img
+                fetchPriority="high"
+                src="/title.webp"
+                alt="Anime Universe."
+              />
+            </h1>
+            <p>Beyond reality. Beyond imagination.</p>
+            <div className="buttons">
+              <Action href="#Characters">
+                Explore Universe <ArrowRight />
+              </Action>
+              <Action outline onClick={() => setMovie(true)}>
+                <Play fill="currentColor" />
+                Watch Trailer
+              </Action>
             </div>
-          ) : (
-            <img
-              className="alternate"
-              src={"/" + cast[hero].id + ".webp"}
-              alt=""
-            />
-          )}
-        </div>
-        <div className="shade" />
-        <Atmosphere variant={hero} />
-        <button
-          className="charge"
-          aria-label={"Channel " + cast[hero].element + " energy"}
-          onClick={(e) => {
-            const el = e.currentTarget;
-            el.classList.remove("pulse");
-            void el.offsetWidth;
-            el.classList.add("pulse");
-          }}
-        >
-          <svg viewBox="0 0 500 600" preserveAspectRatio="none">
-            <path d="M490 38Q-380 600 505 360M540 100Q-400 690 500 400" />
-          </svg>
-        </button>
-        <div className="intro">
-          <h1>
-            <span>Enter the</span>
-            <img fetchPriority="high" src="/title.webp" alt="Anime Universe." />
-          </h1>
-          <p>Beyond reality. Beyond imagination.</p>
-          <div className="buttons">
-            <Action href="#Characters">
-              Explore Universe <ArrowRight />
-            </Action>
-            <Action outline onClick={() => setMovie(true)}>
-              <Play fill="currentColor" />
-              Watch Trailer
-            </Action>
+          </div>
+          <div className="scene-picker">
+            {cast.map((c, i) => (
+              <button
+                key={c.id}
+                aria-label={"Show " + c.name}
+                aria-pressed={i === hero}
+                onClick={() => setHero(i)}
+              />
+            ))}
           </div>
         </div>
         <div className="foot">
