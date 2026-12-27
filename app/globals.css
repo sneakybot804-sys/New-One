@@ -267,6 +267,7 @@ section {
     transparent
   );
   mix-blend-mode: screen;
+  transform-origin: 57.25% 23.8%;
   animation: eq 2s infinite alternate;
 }
 .alternate {
