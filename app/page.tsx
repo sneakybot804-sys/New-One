@@ -220,20 +220,20 @@ function Trailer({ onDismiss }: { onDismiss: () => void }) {
       document.body.style.overflow = "";
     };
   }, []);
-  useEffect(() => {
-    if (!playing) return;
-    const timer = setTimeout(() => {
-      if (shot === shots.length - 1) setPlaying(false);
-      else setShot(shot + 1);
-    }, 3000);
-    return () => clearTimeout(timer);
-  }, [shot, playing]);
   const audio = useRef<HTMLAudioElement>(null);
+  const ended = shot === shots.length;
+  const frame = Math.min(shot, shots.length - 1);
   useEffect(() => {
-    if (playing) void audio.current?.play().catch(() => setMuted(true));
-    else audio.current?.pause();
+    const score = audio.current!;
+    if (!playing) {
+      score.pause();
+      return;
+    }
+    void score.play().catch(() => {
+      if (!score.paused) return;
+      setPlaying(false);
+    });
   }, [playing]);
-  const ended = !playing && shot === shots.length - 1;
   return (
     <dialog
       ref={ref}
@@ -243,14 +243,25 @@ function Trailer({ onDismiss }: { onDismiss: () => void }) {
         if (e.target === ref.current) onDismiss();
       }}
     >
-      <audio ref={audio} src="/score.mp3" muted={muted} />
+      <audio
+        ref={audio}
+        src="/score.mp3"
+        muted={muted}
+        onTimeUpdate={(e) => {
+          const current = Math.floor(e.currentTarget.currentTime / 3);
+          if (current >= shots.length) {
+            setPlaying(false);
+            setShot(shots.length);
+          } else setShot(current);
+        }}
+      />
       <div className={"movie " + (!playing ? "paused" : "")}>
         <div
           className="frame"
-          key={shot}
-          style={{ backgroundImage: "url(/" + shots[shot][0] + ".webp)" }}
+          key={frame}
+          style={{ backgroundImage: "url(/" + shots[frame][0] + ".webp)" }}
         >
-          <h2>{shots[shot][1]}</h2>
+          <h2>{shots[frame][1]}</h2>
         </div>
         <button
           className="close"
@@ -274,12 +285,11 @@ function Trailer({ onDismiss }: { onDismiss: () => void }) {
           >
             {ended ? <RotateCcw /> : playing ? <Pause /> : <Play />}
           </button>
-          <progress value={shot + 1} max={shots.length} />
+          <progress value={frame + 1} max={shots.length} />
           <button
             aria-label={muted ? "Unmute" : "Mute"}
             onClick={() => {
               setMuted(!muted);
-              if (muted && playing) void audio.current?.play();
             }}
           >
             {muted ? <VolumeX /> : <Volume2 />}
