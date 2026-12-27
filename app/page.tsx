@@ -216,7 +216,6 @@ function Trailer({ onDismiss }: { onDismiss: () => void }) {
     dialog.showModal();
     document.body.style.overflow = "hidden";
     return () => {
-      dialog.close();
       document.body.style.overflow = "";
     };
   }, []);
@@ -238,9 +237,9 @@ function Trailer({ onDismiss }: { onDismiss: () => void }) {
     <dialog
       ref={ref}
       aria-label="Animeverse trailer"
-      onCancel={onDismiss}
+      onClose={onDismiss}
       onClick={(e) => {
-        if (e.target === ref.current) onDismiss();
+        if (e.target === ref.current) ref.current?.close();
       }}
     >
       <audio
@@ -266,7 +265,7 @@ function Trailer({ onDismiss }: { onDismiss: () => void }) {
         <button
           className="close"
           aria-label="Close trailer"
-          onClick={onDismiss}
+          onClick={() => ref.current?.close()}
         >
           <X />
         </button>
